@@ -1,0 +1,31 @@
+{
+    "name": "orange/asset",
+    "description": "Asset registration and priority queueing service.",
+    "type": "library",
+    "homepage": "https://github.com/ProjectOrangeBox/asset",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Don Myers",
+            "email": "donmyers@me.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/ProjectOrangeBox/asset/issues",
+        "source": "https://github.com/ProjectOrangeBox/asset"
+    },
+    "require": {
+        "php": ">=8.4",
+        "orange/framework": "dev-main"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "peels\\asset\\": "src/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
