@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use peels\asset\Asset;
+use orange\asset\Asset;
 use orange\framework\Data;
-use peels\asset\Priority;
+use orange\asset\Priority;
 
 final class AssetTest extends \unitTestHelper
 {

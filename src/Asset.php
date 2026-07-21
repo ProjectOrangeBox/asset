@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace peels\asset;
+namespace orange\asset;
 
-use peels\asset\Priority;
+use orange\asset\Priority;
 use orange\framework\traits\ConfigurationTrait;
-use peels\asset\exceptions\AssetException;
-use peels\asset\interfaces\AssetInterface;
-use peels\asset\interfaces\PriorityInterface;
+use orange\asset\exceptions\AssetException;
+use orange\asset\interfaces\AssetInterface;
+use orange\asset\interfaces\PriorityInterface;
 use orange\framework\interfaces\DataInterface;
 
 class Asset implements AssetInterface

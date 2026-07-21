@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace peels\asset;
+namespace orange\asset;
 
 use orange\framework\traits\ConfigurationTrait;
-use peels\asset\interfaces\PriorityInterface;
+use orange\asset\interfaces\PriorityInterface;
 
 class Priority implements PriorityInterface
 {

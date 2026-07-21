@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use peels\asset\Priority;
+use orange\asset\Priority;
 
 final class PriorityTest extends \unitTestHelper
 {

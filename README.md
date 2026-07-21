@@ -5,8 +5,8 @@ Queues page assets — CSS/JS files, inline JS variables, `<body>` classes, or a
 ## Example
 
 ```php
-use peels\asset\Asset;
-use peels\asset\Priority;
+use orange\asset\Asset;
+use orange\asset\Priority;
 
 $asset = new Asset([
     // config is merged over asset/src/config/asset.php
@@ -31,4 +31,4 @@ echo $asset->get('foo');
 
 ## Priority levels
 
-`peels\asset\Interfaces\PriorityInterface` defines the available weights: `FIRST`, `EARLIEST`/`LOW`, `EARLY`, `NORMAL` (default), `LATE`, `HIGH`/`LATEST`, `LAST`.
+`orange\asset\Interfaces\PriorityInterface` defines the available weights: `FIRST`, `EARLIEST`/`LOW`, `EARLY`, `NORMAL` (default), `LATE`, `HIGH`/`LATEST`, `LAST`.

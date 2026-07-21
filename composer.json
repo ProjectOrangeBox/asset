@@ -23,7 +23,7 @@
     },
     "autoload": {
         "psr-4": {
-            "peels\\asset\\": "src/"
+            "orange\\asset\\": "src/"
         }
     },
     "minimum-stability": "dev",

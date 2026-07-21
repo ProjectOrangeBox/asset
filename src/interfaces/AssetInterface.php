@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace peels\asset\interfaces;
+namespace orange\asset\interfaces;
 
-use peels\asset\Priority;
+use orange\asset\Priority;
 
 interface AssetInterface
 {

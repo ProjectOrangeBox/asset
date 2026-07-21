@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace peels\asset\interfaces;
+namespace orange\asset\interfaces;
 
 interface PriorityInterface
 {
