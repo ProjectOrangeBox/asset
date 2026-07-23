@@ -20,17 +20,13 @@ class Asset implements AssetInterface
     private static AssetInterface $instance;
 
     protected PriorityInterface $priority;
-    protected DataInterface $data;
 
-    public function __construct(array $config, ?DataInterface $data = null)
+    public function __construct(array $config, protected ?DataInterface $data = null)
     {
         // orange provided function
         $this->config = $this->mergeConfigWith($config);
 
         $this->priority = new Priority();
-
-        // this maybe null
-        $this->data = $data;
 
         if (!defined('PAGE_MIN')) {
             define('PAGE_MIN', $this->config['page min']);
@@ -84,7 +80,7 @@ class Asset implements AssetInterface
     }
 
     /* convert array into HTML html element or meta for example */
-    public function elementHTML(string $element, array $attributes, string $content = '', array $data = null): string
+    public function elementHTML(string $element, array $attributes, string $content = '', ?array $data = null): string
     {
         if (is_array($data)) {
             foreach ($data as $key => $value) {
@@ -122,9 +118,9 @@ class Asset implements AssetInterface
 
     public function scriptFile($file = '', int $priority = Priority::NORMAL): self
     {
-        $html = (strpos($file, '//') === false) ? $this->scriptHTML($file) : $file;
+        $html = (!str_contains((string) $file, '//')) ? $this->scriptHTML($file) : $file;
 
-        $this->add($this->config['data variable name']['script'], trim($html) . PHP_EOL, $priority);
+        $this->add($this->config['data variable name']['script'], trim((string) $html) . PHP_EOL, $priority);
 
         return $this;
     }
@@ -145,9 +141,9 @@ class Asset implements AssetInterface
 
     public function linkFile($file = '', int $priority = Priority::NORMAL): self
     {
-        $html = (strpos($file, '//') === false) ? $this->linkHTML($file) : $file;
+        $html = (!str_contains((string) $file, '//')) ? $this->linkHTML($file) : $file;
 
-        $this->add($this->config['data variable name']['link'], trim($html) . PHP_EOL, $priority);
+        $this->add($this->config['data variable name']['link'], trim((string) $html) . PHP_EOL, $priority);
 
         return $this;
     }
@@ -228,7 +224,7 @@ class Asset implements AssetInterface
 
     protected function stripFromStart(string $string, string $strip): string
     {
-        return (substr($string, 0, strlen($strip)) == $strip) ? substr($string, strlen($strip)) : $string;
+        return (str_starts_with($string, $strip)) ? substr($string, strlen($strip)) : $string;
     }
 
     protected function stringifyAttributes($attributes, $js = false)

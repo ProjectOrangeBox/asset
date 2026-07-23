@@ -13,7 +13,7 @@ interface AssetInterface
     public function get(string $name): string;
     public function linkHTML(string $file): string;
     public function scriptHTML(string $file): string;
-    public function elementHTML(string $element, array $attributes, string $content = '', array $data = null): string;
+    public function elementHTML(string $element, array $attributes, string $content = '', ?array $data = null): string;
     public function scriptFile($file = '', int $priority = Priority::NORMAL): self;
     public function scriptFiles(array $array): self;
     public function linkFile($file = '', int $priority = Priority::NORMAL): self;
