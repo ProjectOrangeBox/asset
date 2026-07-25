@@ -5,23 +5,31 @@ declare(strict_types=1);
 namespace orange\asset;
 
 use orange\asset\Priority;
+use orange\framework\base\Singleton;
 use orange\framework\traits\ConfigurationTrait;
 use orange\asset\exceptions\AssetException;
 use orange\asset\interfaces\AssetInterface;
 use orange\asset\interfaces\PriorityInterface;
 use orange\framework\interfaces\DataInterface;
 
-class Asset implements AssetInterface
+/**
+ * Singleton supplies the per-class instance cache and newInstance(). Its
+ * getInstance() is declared getInstance(): mixed and forwards func_get_args(),
+ * which PHP will not let a subclass narrow to a real signature - that is a
+ * fatal, not a warning - so the types live in annotations instead.
+ *
+ * @method static static getInstance(array $config, ?DataInterface $data = null)
+ * @method static static newInstance(array $config, ?DataInterface $data = null)
+ */
+class Asset extends Singleton implements AssetInterface
 {
     use ConfigurationTrait;
 
     protected array $config = [];
 
-    private static AssetInterface $instance;
-
     protected PriorityInterface $priority;
 
-    public function __construct(array $config, protected ?DataInterface $data = null)
+    protected function __construct(array $config, protected ?DataInterface $data = null)
     {
         // orange provided function
         $this->config = $this->mergeConfigWith($config);
@@ -37,15 +45,6 @@ class Asset implements AssetInterface
                 \call_user_func_array([$this, $function], $args);
             }
         }
-    }
-
-    public static function getInstance(array $configAsset, DataInterface $data)
-    {
-        if (!isset(self::$instance)) {
-            self::$instance = new self($configAsset, $data);
-        }
-
-        return self::$instance;
     }
 
     public function has(string $name): bool

@@ -29,7 +29,8 @@ final class AssetTest extends \unitTestHelper
 
         $this->dataInstance = Data::newInstance([]);
 
-        $this->instance = new Asset($config, $this->dataInstance);
+        // newInstance() sidesteps the singleton cache so each test gets a fresh one
+        $this->instance = Asset::newInstance($config, $this->dataInstance);
     }
 
     // Tests

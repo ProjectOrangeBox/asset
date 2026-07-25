@@ -8,7 +8,7 @@ Queues page assets — CSS/JS files, inline JS variables, `<body>` classes, or a
 use orange\asset\Asset;
 use orange\asset\Priority;
 
-$asset = new Asset([
+$asset = Asset::getInstance([
     // config is merged over asset/src/config/asset.php
 ]);
 
