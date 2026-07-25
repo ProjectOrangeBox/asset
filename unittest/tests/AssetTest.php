@@ -27,7 +27,7 @@ final class AssetTest extends \unitTestHelper
             'trim' => ['body_class', 'link', 'script', 'js_variable'],
         ];
 
-        $this->dataInstance = new Data();
+        $this->dataInstance = Data::newInstance([]);
 
         $this->instance = new Asset($config, $this->dataInstance);
     }
@@ -71,14 +71,22 @@ final class AssetTest extends \unitTestHelper
 
         $this->instance->scriptFile('/assets/more.js');
 
-        $this->assertEquals('<script src="/assets/app.js" type="text/javascript" charset="utf-8"></script><script src="/assets/more.js" type="text/javascript" charset="utf-8"></script>', $this->instance->get('script'));
+        // each tag is stored with a trailing PHP_EOL, so several of them come
+        // back newline separated (the collected string as a whole is trimmed)
+        $this->assertEquals(implode(PHP_EOL, [
+            '<script src="/assets/app.js" type="text/javascript" charset="utf-8"></script>',
+            '<script src="/assets/more.js" type="text/javascript" charset="utf-8"></script>',
+        ]), $this->instance->get('script'));
     }
 
     public function testscriptFiles(): void
     {
         $this->instance->scriptFiles(['/assets/app.js', '/assets/more.js']);
 
-        $this->assertEquals('<script src="/assets/app.js" type="text/javascript" charset="utf-8"></script><script src="/assets/more.js" type="text/javascript" charset="utf-8"></script>', $this->instance->get('script'));
+        $this->assertEquals(implode(PHP_EOL, [
+            '<script src="/assets/app.js" type="text/javascript" charset="utf-8"></script>',
+            '<script src="/assets/more.js" type="text/javascript" charset="utf-8"></script>',
+        ]), $this->instance->get('script'));
     }
 
     public function testlinkFile(): void
@@ -89,7 +97,10 @@ final class AssetTest extends \unitTestHelper
 
         $this->instance->linkFile('/assets/more.css');
 
-        $this->assertEquals('<link href="/assets/app.css" type="text/css" rel="stylesheet"/><link href="/assets/more.css" type="text/css" rel="stylesheet"/>', $this->instance->get('link'));
+        $this->assertEquals(implode(PHP_EOL, [
+            '<link href="/assets/app.css" type="text/css" rel="stylesheet"/>',
+            '<link href="/assets/more.css" type="text/css" rel="stylesheet"/>',
+        ]), $this->instance->get('link'));
     }
 
     public function testlinkFileOrder(): void
@@ -99,14 +110,22 @@ final class AssetTest extends \unitTestHelper
         $this->instance->linkFile('/assets/c.css', Priority::LATE);
         $this->instance->linkFile('/assets/d.css', Priority::EARLY);
 
-        $this->assertEquals('<link href="/assets/b.css" type="text/css" rel="stylesheet"/><link href="/assets/d.css" type="text/css" rel="stylesheet"/><link href="/assets/c.css" type="text/css" rel="stylesheet"/><link href="/assets/a.css" type="text/css" rel="stylesheet"/>', $this->instance->get('link'));
+        $this->assertEquals(implode(PHP_EOL, [
+            '<link href="/assets/b.css" type="text/css" rel="stylesheet"/>',
+            '<link href="/assets/d.css" type="text/css" rel="stylesheet"/>',
+            '<link href="/assets/c.css" type="text/css" rel="stylesheet"/>',
+            '<link href="/assets/a.css" type="text/css" rel="stylesheet"/>',
+        ]), $this->instance->get('link'));
     }
 
     public function testlinkFiles(): void
     {
         $this->instance->linkFiles(['/assets/app.js', '/assets/more.js']);
 
-        $this->assertEquals('<link href="/assets/app.js" type="text/css" rel="stylesheet"/><link href="/assets/more.js" type="text/css" rel="stylesheet"/>', $this->instance->get('link'));
+        $this->assertEquals(implode(PHP_EOL, [
+            '<link href="/assets/app.js" type="text/css" rel="stylesheet"/>',
+            '<link href="/assets/more.js" type="text/css" rel="stylesheet"/>',
+        ]), $this->instance->get('link'));
     }
 
     public function testjavascriptVariable(): void
