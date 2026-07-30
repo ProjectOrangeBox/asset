@@ -11,6 +11,7 @@ class Priority implements PriorityInterface
 {
     use ConfigurationTrait;
 
+    /** @var array<string, array<int, list<string>>> name => priority => values */
     protected array $data = [];
     protected bool $sorted = false;
 
@@ -33,9 +34,12 @@ class Priority implements PriorityInterface
                 $this->sorted = true;
             }
 
-            /* now build our output */
-            foreach ($this->data[$name] as $value) {
-                $outputText .= $value;
+            /* now build our output - each priority holds the values added at
+               that priority, in the order they were added */
+            foreach ($this->data[$name] as $bucket) {
+                foreach ($bucket as $value) {
+                    $outputText .= $value;
+                }
             }
         }
 
@@ -52,19 +56,27 @@ class Priority implements PriorityInterface
         }
 
         $name = $this->normalize($name);
-        $order = floatval((string)$priority . (string)\hrtime(true));
 
         if (!$append) {
             $this->data[$name] = [];
         }
 
-        $this->data[$name][$order] = $value;
+        // one bucket per priority, appended to in call order. The key used to be
+        // floatval($priority . hrtime(true)), which is a float used as an array
+        // key: PHP casts it to int, and a value that large saturates - so two
+        // entries added in the same run could land on the same key and the
+        // second would overwrite the first.
+        $this->data[$name][$priority][] = $value;
 
         $this->sorted = false;
 
         return $this;
     }
 
+    /**
+     * @param array<array-key, mixed> $array validated per entry below, so this
+     *     deliberately does not promise string keys and values
+     */
     public function addMultiple(array $array, bool|int $append = true, int $priority = self::NORMAL): self
     {
         foreach ($array as $name => $value) {

@@ -19,5 +19,6 @@ interface PriorityInterface
     public function has(string $name): bool;
     public function get(string $name): string;
     public function add(string $name, string $value, bool|int $append = true, int $priority = self::NORMAL): self;
+    /** @param array<string, string> $array */
     public function addMultiple(array $array, bool|int $append = true, int $priority = self::NORMAL): self;
 }

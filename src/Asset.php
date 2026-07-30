@@ -18,17 +18,21 @@ use orange\framework\interfaces\DataInterface;
  * which PHP will not let a subclass narrow to a real signature - that is a
  * fatal, not a warning - so the types live in annotations instead.
  *
- * @method static static getInstance(array $config, ?DataInterface $data = null)
- * @method static static newInstance(array $config, ?DataInterface $data = null)
+ * @method static static getInstance(array<string, mixed> $config, ?DataInterface $data = null)
+ * @method static static newInstance(array<string, mixed> $config, ?DataInterface $data = null)
  */
 class Asset extends Singleton implements AssetInterface
 {
     use ConfigurationTrait;
 
+    /** @var array<string, mixed> */
     protected array $config = [];
 
     protected PriorityInterface $priority;
 
+    /**
+     * @param array<string, mixed> $config
+     */
     protected function __construct(array $config, protected ?DataInterface $data = null)
     {
         // orange provided function
@@ -41,8 +45,15 @@ class Asset extends Singleton implements AssetInterface
         }
 
         foreach ($this->config['inject'] as $function => $records) {
+            $callback = [$this, $function];
+
+            // a config-supplied method name is not a callable until it resolves
+            if (!is_callable($callback)) {
+                throw new AssetException('Asset inject target "' . $function . '" is not callable.');
+            }
+
             foreach ($records as $args) {
-                \call_user_func_array([$this, $function], $args);
+                \call_user_func_array($callback, $args);
             }
         }
     }
@@ -78,7 +89,12 @@ class Asset extends Singleton implements AssetInterface
         return $this->elementHTML('script', \array_replace($this->config['script attributes'], ['src' => $file]));
     }
 
-    /* convert array into HTML html element or meta for example */
+    /**
+     * convert array into HTML html element or meta for example
+     *
+     * @param array<string, mixed> $attributes
+     * @param array<string, mixed>|null $data
+     */
     public function elementHTML(string $element, array $attributes, string $content = '', ?array $data = null): string
     {
         if (is_array($data)) {
@@ -97,6 +113,8 @@ class Asset extends Singleton implements AssetInterface
      * script, link, domready, title, foo, bar
      *
      * $asset->foo('this value');
+     *
+     * @param array<array-key, mixed> $arguments
      */
     public function __call(string $name, array $arguments): self
     {
@@ -115,7 +133,7 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
-    public function scriptFile($file = '', int $priority = Priority::NORMAL): self
+    public function scriptFile(string $file = '', int $priority = Priority::NORMAL): self
     {
         $html = (!str_contains((string) $file, '//')) ? $this->scriptHTML($file) : $file;
 
@@ -124,6 +142,9 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
+    /**
+     * @param array<array-key, mixed> $array
+     */
     public function scriptFiles(array $array, int $priority = Priority::NORMAL): self
     {
         foreach ($array as $arg1 => $arg2) {
@@ -138,7 +159,7 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
-    public function linkFile($file = '', int $priority = Priority::NORMAL): self
+    public function linkFile(string $file = '', int $priority = Priority::NORMAL): self
     {
         $html = (!str_contains((string) $file, '//')) ? $this->linkHTML($file) : $file;
 
@@ -147,7 +168,11 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
-    /* must be in filename & Priority format */
+    /**
+     * must be in filename & Priority format
+     *
+     * @param array<array-key, mixed> $array
+     */
     public function linkFiles(array $array, int $priority = Priority::NORMAL): self
     {
         foreach ($array as $arg1 => $arg2) {
@@ -162,7 +187,7 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
-    public function javascriptVariable(string $key, $value, int|bool $raw = false, int $priority = Priority::NORMAL): self
+    public function javascriptVariable(string $key, mixed $value, int|bool $raw = false, int $priority = Priority::NORMAL): self
     {
         // if they pass the priority in arg 3 then swap
         if (is_int($raw)) {
@@ -174,7 +199,7 @@ class Asset extends Singleton implements AssetInterface
             $value = 'var ' . $key . '=' . $value . ';';
         } else {
             if (is_scalar($value)) {
-                $encode = '"' . str_replace('"', '\"', $value) . '"';
+                $encode = '"' . str_replace('"', '\"', (string) $value) . '"';
             } else {
                 $encode =  json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
             }
@@ -187,6 +212,9 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
+    /**
+     * @param array<array-key, mixed> $array
+     */
     public function javascriptVariables(array $array): self
     {
         foreach ($array as $arg1 => $arg2) {
@@ -196,6 +224,9 @@ class Asset extends Singleton implements AssetInterface
         return $this;
     }
 
+    /**
+     * @param string|array<array-key, string> $class
+     */
     public function bodyClass(string|array $class, int $priority = Priority::NORMAL): self
     {
         $classes = (is_string($class)) ? explode(' ', $class) : (array)$class;
@@ -226,7 +257,7 @@ class Asset extends Singleton implements AssetInterface
         return (str_starts_with($string, $strip)) ? substr($string, strlen($strip)) : $string;
     }
 
-    protected function stringifyAttributes($attributes, $js = false)
+    protected function stringifyAttributes(mixed $attributes, bool $js = false): ?string
     {
         if (empty($attributes)) {
             return null;
